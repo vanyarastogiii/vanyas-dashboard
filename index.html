@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Dashboard</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Dashboard</h1><p class="sub"><span id="updated"></span></p></header>
+<section id="lock" class="lock"><form id="lockForm"><h2>Locked</h2><p class="sub">Enter the passphrase.</p>
+<input type="password" id="pw" autocomplete="current-password" required placeholder="Passphrase"><label class="rem"><input type="checkbox" id="remember"> Keep unlocked in this tab</label><button>Unlock</button><p id="lockErr" class="err" hidden>Wrong passphrase.</p></form></section>
+<main id="app" hidden>
+<section id="stats" class="stats"></section>
+<section class="toolbar">
+  <input id="q" placeholder="Search…">
+  <select id="fStatus"><option value="">All statuses</option></select>
+  <select id="fSource"><option value="">All sources</option></select>
+  <button id="addBtn">+ Add application</button>
+  <button id="csvBtn" class="ghost">Export CSV</button>
+  <button id="jsonBtn" class="ghost">Export JSON</button>
+  <button id="lockBtn" class="ghost">Lock</button>
+</section>
+<table id="tbl"><thead><tr>
+<th data-k="id">#</th><th data-k="company">Company</th><th data-k="role">Role</th><th data-k="location">Location</th>
+<th data-k="source">Source</th><th data-k="status">Status</th><th data-k="applied_on">Applied</th><th data-k="follow_up">Follow up</th><th>Link</th><th></th>
+</tr></thead><tbody></tbody></table>
+<p id="empty" class="empty" hidden>No applications match.</p>
+</main>
+<dialog id="dlg"><form method="dialog" id="frm">
+<h2 id="dlgTitle">Application</h2>
+<div class="grid">
+<label>Company<input name="company" required></label><label>Role<input name="role" required></label>
+<label>Location<input name="location"></label><label>Source<input name="source" list="srcList"></label>
+<label>Status<select name="status"></select></label><label>Applied on<input type="date" name="applied_on"></label>
+<label>Follow up<input type="date" name="follow_up"></label><label>Salary / stipend<input name="compensation"></label>
+<label class="wide">Job link<input name="url" type="url"></label>
+<label class="wide">Contact<input name="contact"></label>
+<label class="wide">Notes<textarea name="notes" rows="3"></textarea></label>
+</div>
+<datalist id="srcList"><option>LinkedIn</option><option>Naukri</option><option>Internshala</option><option>Wellfound</option><option>Company site</option><option>Referral</option></datalist>
+<menu><button value="cancel" class="ghost" formnovalidate>Cancel</button><button id="delBtn" type="button" class="danger">Delete</button><button value="save">Save</button></menu>
+</form></dialog>
+<script src="app.js"></script>
+</body></html>
