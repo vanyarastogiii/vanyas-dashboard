@@ -23,22 +23,24 @@ let sortK="id",sortDir=1,statFilter="";
 const $=s=>document.querySelector(s),today=new Date().toISOString().slice(0,10);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 for(const s of STATUSES){$("#fStatus").add(new Option(s,s));$("#frm [name=status]").add(new Option(s,s))}
+const isSub=r=>r.status&&r.status!=="Shortlisted"&&!(r.status==="Withdrawn"&&!r.applied_on);
 function render(){
   const rows=all(),q=$("#q").value.toLowerCase(),fs=$("#fStatus").value||statFilter,fsrc=$("#fSource").value;
   const srcs=[...new Set(rows.map(r=>r.source).filter(Boolean))].sort();
   const cur=$("#fSource").value;$("#fSource").innerHTML='<option value="">All sources</option>'+srcs.map(s=>`<option ${s==cur?"selected":""}>${esc(s)}</option>`).join("");
   const counts=Object.fromEntries(STATUSES.map(s=>[s,0]));rows.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
-  const submitted=rows.filter(r=>r.status&&r.status!=="Shortlisted").length;
+  const submitted=rows.filter(isSub).length;
   $("#stats").innerHTML=`<div class="stat ${statFilter?"":"on"}" data-s=""><b>${rows.length}</b><span>Total tracked</span></div>
   <div class="stat"><b>${submitted}</b><span>Submitted</span></div>`+
   STATUSES.map(s=>`<div class="stat ${statFilter==s?"on":""}" data-s="${s}"><b>${counts[s]}</b><span>${s}</span></div>`).join("");
-  let list=rows.filter(r=>(!fs||r.status==fs)&&(!fsrc||r.source==fsrc)&&(!q||[r.company,r.role,r.location,r.notes].join(" ").toLowerCase().includes(q)));
+  let list=rows.filter(r=>(!fs||r.status==fs)&&(!fsrc||r.source==fsrc)&&(!q||[r.company,r.role,r.location,r.notes,r.compensation].join(" ").toLowerCase().includes(q)));
   list.sort((a,b)=>{const x=a[sortK]??"",y=b[sortK]??"";return(typeof x=="number"&&typeof y=="number"?x-y:String(x).localeCompare(String(y)))*sortDir});
-  const L={id:"#",company:"Company",role:"Role",location:"Location",source:"Source",status:"Status",applied_on:"Applied",follow_up:"Follow up"};
+  const L={id:"#",company:"Company",role:"Role",location:"Location",source:"Source",status:"Status",applied_on:"Applied",follow_up:"Follow up",compensation:"Stipend"};
   const td=(k,v,cls="")=>`<td class="c-${k} ${cls}" data-l="${L[k]||""}">${v}</td>`;
   $("#tbl tbody").innerHTML=list.map(r=>`<tr>${td("id",esc(r.id))}${td("company",`<b>${esc(r.company)}</b>`)}${td("role",esc(r.role))}${td("location",esc(r.location))}
   ${td("source",esc(r.source))}${td("status",`<span class="pill s-${esc(r.status)}">${esc(r.status)}</span>`)}${td("applied_on",esc(r.applied_on))}
   ${td("follow_up",esc(r.follow_up),r.follow_up&&r.follow_up<=today&&["Applied","Assessment","Interviewing"].includes(r.status)?"due":"")}
+  ${td("compensation",esc(r.compensation||"Not listed"),r.compensation&&!/not listed|unpaid/i.test(r.compensation)?"pay":"nopay")}
   ${td("link",r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Open posting</a>`:"")}<td class="c-act"><button class="ghost" data-edit="${esc(r.id)}">Edit</button></td></tr>`).join("");
   $("#empty").hidden=list.length>0;
 }
@@ -103,7 +105,7 @@ function chance(r,scale){if(r.status==="Offer"||r.status==="Interviewing"||r.sta
   let p=(PRIOR[r.source]??.06)*scale;if(r.status==="Applied"&&r.applied_on){const d=days(r.applied_on,today);if(d>21)p*=Math.max(.15,1-(d-21)/30)}
   return Math.min(.95,p)}
 function renderInsights(){const rows=all();if(!rows.length)return;
-  const sub=rows.filter(r=>r.status&&r.status!=="Shortlisted");
+  const sub=rows.filter(isSub);
   const resolved=sub.filter(r=>RESP.includes(r.status)||r.status==="Ghosted"||(r.applied_on&&days(r.applied_on,today)>30));
   const responded=sub.filter(r=>RESP.includes(r.status));
   const priorAvg=sub.length?sub.reduce((s,r)=>s+(PRIOR[r.source]??.06),0)/sub.length:.08;
@@ -133,6 +135,11 @@ function renderInsights(){const rows=all();if(!rows.length)return;
   hbars($("#ch-source"),count(r=>r.source));
   hbars($("#ch-city"),count(r=>{const l=(r.location||"").toLowerCase();if(/remote/.test(l))return"Remote";if(/bengal|bangal/.test(l))return"Bengaluru";if(/gurgaon|gurugram/.test(l))return"Gurugram";
     if(/delhi|noida|ncr/.test(l))return"Delhi NCR";if(/mumbai/.test(l))return"Mumbai";if(/pune/.test(l))return"Pune";if(/hyderabad/.test(l))return"Hyderabad";if(/chennai/.test(l))return"Chennai";return(r.location||"").split(",")[0]||"Unknown"}));
+  const money=t=>{if(!t||/not listed|unpaid/i.test(t))return null;const m=String(t).replace(/,/g,"").match(/(\d+(?:\.\d+)?)\s*(k|l|lpa|lakh)?/i);if(!m)return null;let v=+m[1];const u=(m[2]||"").toLowerCase();
+    if(u==="k")v*=1e3;if(u==="l"||u==="lakh"||u==="lpa")v*=1e5;if(/yr|year|annum|lpa/i.test(t))v/=12;return Math.round(v)};
+  const paid=rows.map(r=>({r,v:money(r.compensation)})).filter(x=>x.v).sort((a,b)=>b.v-a.v);
+  $("#stipNote").textContent=paid.length?`${paid.length} of ${rows.length} roles list a stipend. Median ₹${paid[Math.floor(paid.length/2)].v.toLocaleString("en-IN")}/month.`:"No stipends listed yet.";
+  hbars($("#ch-stip"),paid.slice(0,10).map(({r,v})=>({k:r.company,v:Math.round(v/1000),extra:r.role})),{unit:"k"});
   $("#predNote").textContent=observed!=null?`Based on Vanya's own results so far (${responded.length} replies from ${resolved.length} settled applications).`
     :"Estimates from typical internship reply rates in India, by channel. They switch to Vanya's real results once 5 applications have an outcome.";
   const p=(b,s)=>`<div><b>${b}</b><span>${s}</span></div>`;

@@ -23,7 +23,7 @@
 </section>
 <table id="tbl"><thead><tr>
 <th data-k="id">#</th><th data-k="company">Company</th><th data-k="role">Role</th><th data-k="location">Location</th>
-<th data-k="source">Source</th><th data-k="status">Status</th><th data-k="applied_on">Applied</th><th data-k="follow_up">Follow up</th><th>Link</th><th></th>
+<th data-k="source">Source</th><th data-k="status">Status</th><th data-k="applied_on">Applied</th><th data-k="follow_up">Follow up</th><th data-k="compensation">Stipend</th><th>Link</th><th></th>
 </tr></thead><tbody></tbody></table>
 <p id="empty" class="empty" hidden>No applications match.</p>
 </div>
@@ -34,6 +34,7 @@
 <article class="card"><h3>Applications per week</h3><p class="sub">By date applied</p><div id="ch-weeks"></div></article>
 <article class="card"><h3>By source</h3><p class="sub">All tracked roles</p><div id="ch-source"></div></article>
 <article class="card"><h3>By city</h3><p class="sub">All tracked roles</p><div id="ch-city"></div></article>
+<article class="card wide"><h3>Stipend per month</h3><p class="sub" id="stipNote"></p><div id="ch-stip"></div></article>
 <article class="card wide"><h3>Predictions</h3><p class="sub" id="predNote"></p><div id="pred"></div></article>
 <article class="card wide"><h3>Most likely to reply</h3><p class="sub">Submitted applications, highest estimated chance first</p><div id="likely"></div></article>
 </section>
@@ -46,7 +47,7 @@
 <label>Company<input name="company" required></label><label>Role<input name="role" required></label>
 <label>Location<input name="location"></label><label>Source<input name="source" list="srcList"></label>
 <label>Status<select name="status"></select></label><label>Applied on<input type="date" name="applied_on"></label>
-<label>Follow up<input type="date" name="follow_up"></label><label>Salary / stipend<input name="compensation"></label>
+<label>Follow up<input type="date" name="follow_up"></label><label>Stipend (per month)<input name="compensation" placeholder="e.g. ₹20,000/month or Not listed"></label>
 <label class="wide">Job link<input name="url" type="url"></label>
 <label class="wide">Contact<input name="contact"></label>
 <label class="wide">Notes<textarea name="notes" rows="3"></textarea></label>

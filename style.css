@@ -94,3 +94,4 @@ input::placeholder{color:var(--mut)}
 .chance{background:#e3efff;color:#0b4fa8;border-radius:99px;padding:2px 9px;font-size:13px}
 @media (prefers-color-scheme:dark){.chance{background:#11284a;color:#8cc2ff}}
 .lock form{box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.pay{font-weight:600;color:#0b6b2e}@media (prefers-color-scheme:dark){.pay{color:#7ee2a2}}.nopay{color:var(--mut)}
